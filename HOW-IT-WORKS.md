@@ -80,13 +80,9 @@ The action needs NetBird **0.67.0 or newer** because its waits use `netbird stat
 release. That check exits 0 or 1 and names the leg that is missing, so the action reads a health check rather than
 matching English in the status report — wording NetBird is free to change in any release.
 
-Pinning also changes where the version is looked up. `latest` reads NetBird's own CDN, while a pinned tag is resolved
-through `api.github.com`, which allows 60 unauthenticated requests an hour per IP address. Hosted runners share egress
-addresses, so a busy account can reach that limit and watch installs start failing.
-
-So the action sends `github-token` when, and only when, you pin a version, which lifts the limit to 1000 requests an
-hour for the repository. It defaults to the workflow's own `GITHUB_TOKEN` and needs no setup. The `latest` path gains
-nothing from a token, so it never sees one.
+The client comes straight from the [NetBird GitHub release](https://github.com/netbirdio/netbird/releases), and the
+archive is checked against the `checksums.txt` published with it before anything is installed. `latest` is resolved from
+the release page's redirect, so no API call and no token.
 
 ## Diagnostics
 

@@ -3,8 +3,8 @@
 set -euo pipefail
 
 VERSION="${INPUT_VERSION:-latest}"
-GH_TOKEN="${INPUT_GITHUB_TOKEN:-}"
-INSTALLER_DIR="${RUNNER_TEMP:-/tmp}/netbird-installer"
+DOWNLOAD_DIR="${RUNNER_TEMP:-/tmp}/netbird-download"
+RELEASES_URL='https://github.com/netbirdio/netbird/releases'
 
 # A local service start, not a network wait, so it is fixed rather than tied to
 # the 'timeout' input.
@@ -58,36 +58,33 @@ if command -v netbird > /dev/null; then
     echo "::warning::this runner already has netbird $(netbird version), so ${VERSION} was not installed"
   fi
 else
-  mkdir -p "$INSTALLER_DIR"
-
-  curl --fail --no-progress-meter --location \
-    --connect-timeout 10 --max-time 60 --retry 2 \
-    --output "$INSTALLER_DIR/install.sh" \
-    https://pkgs.netbird.io/install.sh
-
-  chmod 755 "$INSTALLER_DIR/install.sh"
-
-  # Only a pinned tag makes the installer hit the GitHub API, so 'latest' has no
-  # use for the token.
-  if [ "$VERSION" != 'latest' ] && [ -n "$GH_TOKEN" ]; then
-    echo "::add-mask::$GH_TOKEN"
-    export GITHUB_TOKEN="$GH_TOKEN"
-  else
-    unset GITHUB_TOKEN
+  if [ "$VERSION" = 'latest' ]; then
+    VERSION="$(curl --fail --no-progress-meter --head --connect-timeout 10 --max-time 30 --retry 2 \
+      --output /dev/null --write-out '%{redirect_url}' "$RELEASES_URL/latest")"
+    VERSION="${VERSION##*/}"
+    echo "the newest release is ${VERSION}"
   fi
 
-  # Binary install, not apt: skips the repository and the apt-get update, and
-  # covers arm64 on the same path. No desktop here, so no UI.
-  #
-  # The group is closed on both paths - left open on a failure it would fold the
-  # installer's reason away with the rest of the job.
-  echo '::group::NetBird installer'
-  if ! NETBIRD_RELEASE="$VERSION" USE_BIN_INSTALL=true SKIP_UI_APP=true "$INSTALLER_DIR/install.sh"; then
-    echo '::endgroup::'
-    echo "::error::the NetBird installer failed for ${VERSION}. If the version is pinned, check that the release exists."
+  # NetBird names its archives after Debian's architectures.
+  archive="netbird_${VERSION#v}_linux_$(dpkg --print-architecture).tar.gz"
+  checksums="netbird_${VERSION#v}_checksums.txt"
+  mkdir -p "$DOWNLOAD_DIR"
+
+  for file in "$archive" "$checksums"; do
+    if ! curl --fail --no-progress-meter --location --connect-timeout 10 --max-time 120 --retry 2 \
+      --output "$DOWNLOAD_DIR/$file" "$RELEASES_URL/download/$VERSION/$file"; then
+      echo "::error::could not download ${file}. If the version is pinned, check that the release exists."
+      exit 1
+    fi
+  done
+
+  if ! (cd "$DOWNLOAD_DIR" && awk -v name="$archive" '$2 == name' "$checksums" | sha256sum --check --strict); then
+    echo "::error::${archive} does not match the checksum published with ${VERSION}"
     exit 1
   fi
-  echo '::endgroup::'
+
+  sudo tar -xzf "$DOWNLOAD_DIR/$archive" -C /usr/bin --no-same-owner netbird
+  sudo netbird service install
 
   # Only this branch installed anything, so only this one lets the cleanup take
   # the whole install back out.
@@ -117,7 +114,7 @@ for i in $(seq "$DAEMON_TIMEOUT"); do
     break
   fi
 
-  # A binary install leaves the service registered but not always running.
+  # A fresh install, or a preinstalled client, can leave the service stopped.
   if [ "$i" -eq 1 ]; then
     # Recorded only if the start worked, or the cleanup warns about stopping a
     # service that never came up.

@@ -103,7 +103,7 @@ There is no disconnect step to add — see [Cleanup](#cleanup).
 | `dns-require-private` | no       | `true`                       | Only accept a `dns-hostnames` name that points inside your network.                          |
 | `args`                | no       | —                            | Extra flags appended to `netbird up`, split on whitespace - one per line works.              |
 | `version`             | no       | `latest`                     | Client release to install. See [Client version](#client-version).                            |
-| `github-token`        | no       | `${{ github.token }}`        | Raises the API rate limit when `version` is pinned. Only sent then.                          |
+| `github-token`        | no       | —                            | Deprecated and unused. Safe to remove.                                                       |
 | `timeout`             | no       | `60`                         | Seconds to wait for the peer, the exit node route, and the DNS names.                        |
 | `cleanup`             | no       | `false`                      | Undo everything when the job ends. See [Cleanup](#cleanup).                                  |
 | `diagnostics`         | no       | `false`                      | Print the peer state to the job log. See [Diagnostics](#diagnostics).                        |
