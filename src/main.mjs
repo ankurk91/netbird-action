@@ -23,7 +23,6 @@ const INPUTS = [
   'timeout',
   'diagnostics',
   'version',
-  'github-token',
 ];
 
 const env = {...process.env};

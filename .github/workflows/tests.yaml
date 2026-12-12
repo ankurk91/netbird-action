@@ -147,7 +147,6 @@ jobs:
       - name: Run the install script on its own
         env:
           INPUT_VERSION: ${{ matrix.version }}
-          INPUT_GITHUB_TOKEN: ${{ github.token }}
         run: bash src/install.sh
 
       - name: Assert the version that landed
