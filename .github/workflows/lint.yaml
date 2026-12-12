@@ -13,7 +13,6 @@ on:
       - '**.mjs'
       - 'action.yaml'
       - '.github/workflows/**'
-      - '.github/jactionlint.yaml'
       - '.github/dependabot.yml'
   pull_request:
     branches:
@@ -24,7 +23,6 @@ on:
       - '**.mjs'
       - 'action.yaml'
       - '.github/workflows/**'
-      - '.github/jactionlint.yaml'
       - '.github/dependabot.yml'
 
 permissions:
@@ -41,12 +39,12 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Run the sh-checker
-        uses: luizm/action-sh-checker@v0.10.0
+        uses: luizm/action-sh-checker@883217215b11c1fabbf00eb1a9a041f62d74c744 # v0.10.0
         with:
           sh_checker_checkbashisms_enable: true
           sh_checker_shfmt_disable: true
@@ -56,8 +54,8 @@ jobs:
       - name: Check the JavaScript parses
         run: node --check src/main.mjs && node --check src/post.mjs
 
-      # The image bundles shellcheck; `--pyflakes=` turns off the Python check.
+      # `--pyflakes=` turns off the Python check.
       - name: Lint GitHub Actions workflows and Dependabot config
-        uses: docker://ghcr.io/jdx/jactionlint:2.0.2
+        uses: jdx/jactionlint@2462f925040c2aa1c88714dc85bc12d869cc4998 # v2.0.2
         with:
-          args: --color --pyflakes=
+          args: --pyflakes=
