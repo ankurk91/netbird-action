@@ -82,7 +82,7 @@ matching English in the status report — wording NetBird is free to change in a
 
 The client comes straight from the [NetBird GitHub release](https://github.com/netbirdio/netbird/releases), and the
 archive is checked against the `checksums.txt` published with it before anything is installed. `latest` is resolved from
-the release page's redirect, so no API call and no token.
+the release page's redirect.
 
 ## Diagnostics
 
