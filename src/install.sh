@@ -85,11 +85,13 @@ else
   mkdir -p "$DOWNLOAD_DIR"
 
   for file in "$archive" "$checksums"; do
-    if ! curl --fail --no-progress-meter --location --connect-timeout 10 --max-time 120 --retry 2 \
-      --output "$DOWNLOAD_DIR/$file" "$RELEASES_URL/download/$VERSION/$file"; then
+    if ! stats="$(curl --fail --no-progress-meter --location --connect-timeout 10 --max-time 120 --retry 2 \
+      --write-out '%{size_download} bytes in %{time_total}s' \
+      --output "$DOWNLOAD_DIR/$file" "$RELEASES_URL/download/$VERSION/$file")"; then
       echo "::error::could not download ${file}. If the version is pinned, check that the release exists."
       exit 1
     fi
+    echo "downloaded ${file}: ${stats}"
   done
 
   if ! (cd "$DOWNLOAD_DIR" && awk -v name="$archive" '$2 == name' "$checksums" | sha256sum --check --strict); then
