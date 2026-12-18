@@ -4,7 +4,7 @@ Most of these are quicker to diagnose with the action's diagnostics turned on, w
 `netbird status -d`, the networks the peer holds, the routes and the public IP before and after connecting:
 
 ```yaml
-- uses: ankurk91/netbird-action@v2
+- uses: ankurk91/netbird-action@v3
   with:
     setup-key: ${{ secrets.NETBIRD_SETUP_KEY }}
     diagnostics: true

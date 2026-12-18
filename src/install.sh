@@ -62,11 +62,25 @@ else
     VERSION="$(curl --fail --no-progress-meter --head --connect-timeout 10 --max-time 30 --retry 2 \
       --output /dev/null --write-out '%{redirect_url}' "$RELEASES_URL/latest")"
     VERSION="${VERSION##*/}"
+
+    # An empty or unexpected redirect would otherwise surface as a download 404.
+    if ! printf '%s' "$VERSION" | grep -qE '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+      echo "::error::could not work out the newest NetBird release, got '${VERSION}'"
+      exit 1
+    fi
     echo "the newest release is ${VERSION}"
   fi
 
-  # NetBird names its archives after Debian's architectures.
-  archive="netbird_${VERSION#v}_linux_$(dpkg --print-architecture).tar.gz"
+  case "$(uname -m)" in
+    x86_64) arch=amd64 ;;
+    aarch64) arch=arm64 ;;
+    *)
+      echo "::error::this action supports amd64 and arm64 runners only, this one is $(uname -m)"
+      exit 1
+      ;;
+  esac
+
+  archive="netbird_${VERSION#v}_linux_${arch}.tar.gz"
   checksums="netbird_${VERSION#v}_checksums.txt"
   mkdir -p "$DOWNLOAD_DIR"
 
@@ -84,7 +98,10 @@ else
   fi
 
   sudo tar -xzf "$DOWNLOAD_DIR/$archive" -C /usr/bin --no-same-owner netbird
-  sudo netbird service install
+  if ! sudo netbird service install; then
+    echo '::error::could not install the NetBird service'
+    exit 1
+  fi
 
   # Only this branch installed anything, so only this one lets the cleanup take
   # the whole install back out.

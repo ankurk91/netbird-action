@@ -50,7 +50,7 @@ jobs:
     steps:
       - name: Connect to the NetBird network
         id: netbird
-        uses: ankurk91/netbird-action@v2
+        uses: ankurk91/netbird-action@v3
         with:
           setup-key: ${{ secrets.NETBIRD_SETUP_KEY }}
           # Point this at your own deployment when you self-host.
@@ -103,7 +103,6 @@ There is no disconnect step to add — see [Cleanup](#cleanup).
 | `dns-require-private` | no       | `true`                       | Only accept a `dns-hostnames` name that points inside your network.                          |
 | `args`                | no       | —                            | Extra flags appended to `netbird up`, split on whitespace - one per line works.              |
 | `version`             | no       | `latest`                     | Client release to install. See [Client version](#client-version).                            |
-| `github-token`        | no       | —                            | Deprecated and unused. Safe to remove.                                                       |
 | `timeout`             | no       | `60`                         | Seconds to wait for the peer, the exit node route, and the DNS names.                        |
 | `cleanup`             | no       | `false`                      | Undo everything when the job ends. See [Cleanup](#cleanup).                                  |
 | `diagnostics`         | no       | `false`                      | Print the peer state to the job log. See [Diagnostics](#diagnostics).                        |
@@ -123,7 +122,7 @@ Being connected is not the same as being able to resolve your private hostnames.
 service *by name*, list those names and the action waits until they work before it hands over:
 
 ```yaml
-- uses: ankurk91/netbird-action@v2
+- uses: ankurk91/netbird-action@v3
   with:
     setup-key: ${{ secrets.NETBIRD_SETUP_KEY }}
     dns-hostnames: postgres.netbird.cloud, internal-service.netbird.cloud

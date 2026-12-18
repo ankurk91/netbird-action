@@ -1,10 +1,9 @@
 # Changelog
 
-## Unreleased
+## v3.0.0
 
-- The client is downloaded from the NetBird GitHub release and verified against its published SHA-256 checksum, instead
-  of running NetBird's install script.
-- `github-token` is deprecated and unused.
+- **Breaking:** the `github-token` input is removed. Delete it from your workflow.
+- The client is downloaded from the NetBird GitHub release and verified against its published SHA-256 checksum.
 
 ## v2.0.0
 
