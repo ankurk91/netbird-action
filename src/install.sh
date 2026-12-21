@@ -100,8 +100,10 @@ else
   fi
 
   sudo tar -xzf "$DOWNLOAD_DIR/$archive" -C /usr/bin --no-same-owner netbird
-  if ! sudo netbird service install; then
-    echo '::error::could not install the NetBird service'
+  # Started here, not by the wait below: its first check against a stopped
+  # daemon blocks for the CLI's 10s dial timeout.
+  if ! sudo netbird service install || ! sudo netbird service start; then
+    echo '::error::could not install or start the NetBird service'
     exit 1
   fi
 
@@ -133,7 +135,7 @@ for i in $(seq "$DAEMON_TIMEOUT"); do
     break
   fi
 
-  # A fresh install, or a preinstalled client, can leave the service stopped.
+  # A preinstalled client can have its service stopped.
   if [ "$i" -eq 1 ]; then
     # Recorded only if the start worked, or the cleanup warns about stopping a
     # service that never came up.
