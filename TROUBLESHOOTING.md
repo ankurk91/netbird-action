@@ -33,7 +33,7 @@ The route exists, but not for this peer. The `exit-node` value has to be the net
 `netbird routes ls` show it, and the route's **distribution groups** have to include a group the setup key assigns to
 the peer. A key that puts runners in their own group needs that group added to the route.
 
-Turn on `diagnostics` and read the `=== Networks ===` section to see which networks did arrive.
+Turn on `diagnostics` and expand the `Networks` group in the log to see which networks did arrive.
 
 ## The job hangs after connecting
 
@@ -78,10 +78,11 @@ What counts as inside the network, and why the check works this way, is in
 Every run registers a new peer, and with the default `cleanup: false` the action leaves it registered. An **ephemeral**
 setup key removes it once it has been offline for ten minutes; a key that is not ephemeral leaves it for you to delete.
 
-With `cleanup: true`, the post step deregisters it. A run that never reaches that step — a cancelled workflow, a runner
-killed outright, or a job that hit its timeout — still leaves its peer behind, so keep the key ephemeral. If peers pile
-up from runs that *did* finish, read the `Post` group for this action at the end of the job log — the cleanup says what
-it managed to do, and warns when it could not reach the management service to deregister.
+With `cleanup: true`, the post step deregisters it. Cancelled and timed-out jobs normally reach that step too. A runner
+killed outright, or a cancellation that GitHub force-terminates after five minutes, does not and leaves its peer behind,
+so keep the key ephemeral. If peers pile up from runs that *did* finish, read the `Post` group for this action at the
+end of the job log — the cleanup says what it managed to do, and warns when it could not reach the management service to
+deregister.
 
 ## The NetBird daemon did not come up
 
