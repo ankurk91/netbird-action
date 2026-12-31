@@ -28,8 +28,8 @@ case "${1:-}" in
     printf '%s\n' "$@" > "$CAPTURE_FILE"
     ;;
   status)
-    # '-4' asks for the peer address, which the script reports as an output.
-    if [ "${2:-}" = '-4' ]; then
+    # '--ipv4' asks for the peer address, which the script reports as an output.
+    if [ "${2:-}" = '--ipv4' ]; then
       echo '100.64.0.5/10'
     fi
     ;;
