@@ -133,10 +133,11 @@ if [ -n "$EXIT_NODE" ]; then
 
   # The route only exists on this peer once the management service has pushed a
   # network map naming it, which lands after the login the loop above waited on.
-  # Match the whole ID: a substring hit on `prod` would stop at `prod-exit`.
+  # Match the whole line: an ID can contain spaces, and a substring hit on `prod`
+  # would stop at `prod-exit`.
   for _ in $(seq "$TIMEOUT"); do
     if sudo netbird routes ls 2> /dev/null |
-      awk -v id="$EXIT_NODE" '$1 == "-" && $2 == "ID:" && $3 == id { found = 1 } END { exit !found }'; then
+      awk -v want="  - ID: $EXIT_NODE" '$0 == want { found = 1 } END { exit !found }'; then
       route_available=1
       break
     fi
@@ -159,8 +160,15 @@ if [ -n "$EXIT_NODE" ]; then
 fi
 
 # The peer's own address on the overlay network, which is what a later step
-# needs to tell other peers where to reach this runner.
-netbird_ip="$(sudo netbird status -4 2> /dev/null || true)"
+# needs to tell other peers where to reach this runner. Not `-4`: that shorthand
+# only exists from 0.71.0.
+netbird_ip="$(sudo netbird status --ipv4 2> /dev/null || true)"
 netbird_ip="${netbird_ip%%/*}"
+
+if [ -z "$netbird_ip" ]; then
+  echo '::error::the peer is connected but the client reported no NetBird IPv4 address'
+  exit 1
+fi
+
 echo "netbird-ip=${netbird_ip}" >> "$GITHUB_OUTPUT"
 

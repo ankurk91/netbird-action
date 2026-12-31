@@ -18,7 +18,7 @@ fi
 
 echo
 echo '=== NetBird addresses ==='
-echo "IPv4: $(sudo netbird status -4 2> /dev/null || echo 'unavailable')"
+echo "IPv4: $(sudo netbird status --ipv4 2> /dev/null || echo 'unavailable')"
 
 netbird_ipv6="$(sudo netbird status -6 2> /dev/null || true)"
 if [[ $netbird_ipv6 == *:* ]]; then
